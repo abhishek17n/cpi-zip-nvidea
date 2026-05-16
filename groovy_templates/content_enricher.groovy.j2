@@ -1,0 +1,22 @@
+import com.sap.gateway.ip.core.customdev.util.Message;
+
+def Message processData(Message message) {
+    // This is usually combined with Request-Reply step
+    def originalBody = message.getBody(java.lang.String) as String;
+    
+    // Add enrichment data (example: timestamp + additional info)
+    def enriched = [
+        "originalPayload": originalBody,
+        "enrichedAt": "{{currentTimestamp}}",
+        "enrichedBy": "CPI_Content_Enricher"
+    ];
+
+    message.setBody(new groovy.json.JsonBuilder(enriched).toString());
+
+    def messageLog = messageLogFactory.getMessageLog(message);
+    if (messageLog) {
+        messageLog.addAttachmentAsString("Enriched_Payload", "Content enriched successfully", "text/plain");
+    }
+
+    return message;
+}

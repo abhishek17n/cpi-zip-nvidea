@@ -1,0 +1,27 @@
+import com.sap.gateway.ip.core.customdev.util.Message;
+import groovy.json.*;
+
+def Message processData(Message message) {
+    def body = message.getBody(java.lang.String) as String;
+    def jsonSlurper = new JsonSlurper();
+    def jsonData = jsonSlurper.parseText(body);
+
+    // Simple JSON to XML conversion
+    def xmlBuilder = new StringBuilder();
+    xmlBuilder.append('<root>\n');
+    
+    jsonData.each { key, value ->
+        xmlBuilder.append("  <${key}>${value}</${key}>\n");
+    }
+    
+    xmlBuilder.append('</root>');
+
+    message.setBody(xmlBuilder.toString());
+    
+    def messageLog = messageLogFactory.getMessageLog(message);
+    if (messageLog) {
+        messageLog.addAttachmentAsString("Converted_XML", xmlBuilder.toString(), "application/xml");
+    }
+
+    return message;
+}

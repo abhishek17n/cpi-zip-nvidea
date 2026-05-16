@@ -1,0 +1,25 @@
+import com.sap.gateway.ip.core.customdev.util.Message;
+
+def Message processData(Message message) {
+    def retryCount = (message.getProperty("RetryCount") ?: 0) as Integer;
+    retryCount++;
+
+    message.setProperty("RetryCount", retryCount);
+
+    if (retryCount <= {{ retry_count | default(3) }}) {
+        message.setProperty("RetryOnFailure", "YES");
+        message.setProperty("RetryDelay", "${retryCount * 5000}");  // exponential backoff in ms
+    } else {
+        message.setProperty("RetryOnFailure", "NO");
+        message.setProperty("SendToDeadLetter", "YES");
+    }
+
+    def messageLog = messageLogFactory.getMessageLog(message);
+    if (messageLog) {
+        messageLog.addAttachmentAsString("Retry_Status", 
+            "Attempt ${retryCount} of {{ retry_count | default(3) }}", 
+            "text/plain");
+    }
+
+    return message;
+}

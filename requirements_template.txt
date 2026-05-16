@@ -1,0 +1,13 @@
+# Core dependencies for SAP CPI Rule-Based iFlow Generator
+
+streamlit>=1.32.0
+pyyaml>=6.0
+jinja2>=3.1.0
+
+# Optional but recommended for better development experience
+python-dotenv>=1.0.0
+watchdog>=4.0.0
+
+# For potential future extensions (commented out)
+# pandas>=2.0.0
+# requests>=2.31.0

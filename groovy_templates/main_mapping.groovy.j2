@@ -1,0 +1,29 @@
+import com.sap.gateway.ip.core.customdev.util.Message;
+import groovy.json.*;
+
+def Message processData(Message message) {
+    def body = message.getBody(java.lang.String) as String;
+    
+    // Basic JSON handling (extend based on your mapping needs)
+    def jsonSlurper = new JsonSlurper();
+    def json = jsonSlurper.parseText(body);
+
+    // Example mapping logic - customize as per your requirement
+    def mappedPayload = [
+        "OrderNumber": json.orderNumber ?: json.OrderNumber,
+        "Amount": json.amount ?: json.Amount,
+        "Timestamp": "{{currentTimestamp}}",
+        "MessageID": "${property.SAP_MessageProcessingLogID}"
+    ];
+
+    message.setBody(JsonOutput.toJson(mappedPayload));
+    
+    // Best practice: Add attachment for debugging
+    def messageLog = messageLogFactory.getMessageLog(message);
+    if (messageLog) {
+        messageLog.addAttachmentAsString("Original_Payload", body, "application/json");
+        messageLog.addAttachmentAsString("Mapped_Payload", JsonOutput.toJson(mappedPayload), "application/json");
+    }
+    
+    return message;
+}

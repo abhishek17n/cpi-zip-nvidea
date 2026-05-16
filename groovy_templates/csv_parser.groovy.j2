@@ -1,0 +1,30 @@
+import com.sap.gateway.ip.core.customdev.util.Message;
+
+def Message processData(Message message) {
+    def body = message.getBody(java.lang.String) as String;
+    
+    // Simple CSV to JSON conversion (basic implementation)
+    def lines = body.split('\n');
+    def headers = lines[0].split(',');
+    def records = [];
+
+    for (int i = 1; i < lines.size(); i++) {
+        if (lines[i].trim()) {
+            def values = lines[i].split(',');
+            def record = [:];
+            headers.eachWithIndex { header, idx ->
+                record[header.trim()] = values[idx]?.trim();
+            }
+            records.add(record);
+        }
+    }
+
+    message.setBody(new groovy.json.JsonBuilder(records).toString());
+    
+    def messageLog = messageLogFactory.getMessageLog(message);
+    if (messageLog) {
+        messageLog.addAttachmentAsString("Parsed_CSV_Records", records.size() + " records parsed", "text/plain");
+    }
+
+    return message;
+}

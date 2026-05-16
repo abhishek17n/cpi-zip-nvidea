@@ -1,0 +1,24 @@
+import com.sap.gateway.ip.core.customdev.util.Message;
+
+def Message processData(Message message) {
+    def exception = message.getProperty("CamelExceptionCaught") as Exception;
+    def errorMessage = exception ? exception.getMessage() : "Unknown error occurred";
+    def errorType = message.getProperty("ErrorType") ?: "Technical";
+
+    def messageLog = messageLogFactory.getMessageLog(message);
+    if (messageLog) {
+        messageLog.addAttachmentAsString("Error_Details", 
+            """Error Type: ${errorType}
+Error Message: ${errorMessage}
+Timestamp: {{currentTimestamp}}
+Message ID: ${property.SAP_MessageProcessingLogID}""", 
+            "text/plain");
+    }
+
+    // Set properties for Router or Error handling
+    message.setProperty("ErrorMessage", errorMessage);
+    message.setProperty("ErrorType", errorType);
+    message.setProperty("HasError", "true");
+
+    return message;
+}

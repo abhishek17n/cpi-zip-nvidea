@@ -1,0 +1,8 @@
+applications:
+  - name: streamlit-hello
+    memory: 512M
+    disk_quota: 4G
+    buildpacks:
+      - python_buildpack
+    command: streamlit run app.py --server.port 8080 --server.address 0.0.0.0
+    random-route: true

@@ -1,0 +1,16 @@
+---
+applications:
+- name: cpi-iflow-agent-sf
+  memory: 1024M          # 1 GB (adjust based on your quota later)
+  disk_quota: 4GB
+  instances: 1
+  path: .
+  buildpacks:
+    - python_buildpack
+  command: python -m streamlit run app.py --server.port $PORT --server.address 0.0.0.0
+  env:
+    GOOGLE_API_KEY: AIzaSyBzvYO6QgsPBEyhSFgbCiZvQ5QdkCBrW4Y   # Better to use User-Provided Service or env later
+    NVIDIA_API_KEY: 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
+  # Optional: Health check
+  health-check-type: port
+  timeout: 180

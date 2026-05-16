@@ -1,0 +1,100 @@
+patterns:
+  - name: salesforce_json_to_s4_idoc
+    keywords: ["salesforce", "order", "idoc", "s4", "hana", "json to idoc"]
+    template: "base_https_to_idoc.zip"
+    iflow_name: "Salesforce Orders to S/4HANA IDoc"
+    iflow_id: "com_company_sf_orders_to_s4_idoc"
+    description: "Receives JSON orders from Salesforce and sends as IDoc to S/4HANA"
+    spec:
+      steps: ["HTTPS Sender", "Groovy Script - Mapping", "IDoc Receiver"]
+      adapter: "IDoc"
+
+  - name: rest_to_jdbc_insert
+    keywords: ["rest", "jdbc", "database", "insert", "api to db"]
+    template: "base_https_to_jdbc.zip"
+    iflow_name: "REST API to JDBC Insert"
+    iflow_id: "com_company_rest_to_jdbc_insert"
+    description: "Receives data via REST and inserts into database using JDBC"
+    spec:
+      steps: ["HTTPS Sender", "Groovy Script - Transform", "JDBC Receiver"]
+
+  - name: sftp_to_rest
+    keywords: ["sftp", "file", "poll", "rest", "file to api"]
+    template: "base_sftp_to_https.zip"
+    iflow_name: "SFTP File to REST API"
+    iflow_id: "com_company_sftp_to_rest"
+    description: "Polls files from SFTP and forwards to REST endpoint"
+    spec:
+      steps: ["SFTP Sender", "Groovy Script", "HTTPS Receiver"]
+
+  - name: rest_to_s4_odata
+    keywords: ["rest", "odata", "s4", "successfactors", "api to odata"]
+    template: "base_https_to_https.zip"
+    iflow_name: "REST to S/4HANA OData"
+    iflow_id: "com_company_rest_to_s4_odata"
+    description: "Forwards REST payload to S/4HANA OData service"
+    spec:
+      steps: ["HTTPS Sender", "Groovy Script - Mapping", "OData Receiver"]
+
+  - name: json_to_xml_conversion
+    keywords: ["json to xml", "convert json", "json xml"]
+    template: "base_https_to_https.zip"
+    iflow_name: "JSON to XML Conversion"
+    iflow_id: "com_company_json_to_xml"
+    description: "Converts incoming JSON payload to XML with proper encoding"
+    spec:
+      steps: ["HTTPS Sender", "Groovy Script - JSON to XML", "HTTPS Receiver"]
+
+  - name: error_handling_retry
+    keywords: ["error", "exception", "retry", "failure", "dead letter"]
+    template: "base_https_to_https.zip"
+    iflow_name: "Standard Error Handling with Retry"
+    iflow_id: "com_company_error_handling_retry"
+    description: "Reusable error handling + retry logic pattern"
+    spec:
+      steps: ["Groovy Script - Exception Handler", "Router", "Retry Logic"]
+
+  - name: s4_idoc_to_rest
+    keywords: ["idoc to rest", "s4 to api", "idoc outbound"]
+    template: "base_idoc_to_https.zip"
+    iflow_name: "S/4HANA IDoc to REST API"
+    iflow_id: "com_company_s4_idoc_to_rest"
+    description: "Receives IDoc from S/4HANA and sends to external REST API"
+    spec:
+      steps: ["IDoc Sender", "Groovy Script - Mapping", "HTTPS Receiver"]
+
+  - name: csv_to_jdbc
+    keywords: ["csv", "jdbc", "file to database", "csv to db"]
+    template: "base_sftp_to_jdbc.zip"
+    iflow_name: "CSV File to JDBC Insert"
+    iflow_id: "com_company_csv_to_jdbc"
+    description: "Processes CSV files from SFTP and inserts into database"
+    spec:
+      steps: ["SFTP Sender", "Groovy Script - CSV Parser", "JDBC Receiver"]
+
+  - name: content_enricher
+    keywords: ["enrich", "lookup", "enricher", "call another system"]
+    template: "base_https_to_https.zip"
+    iflow_name: "Content Enricher Pattern"
+    iflow_id: "com_company_content_enricher"
+    description: "Enriches payload by calling another system (e.g. lookup)"
+    spec:
+      steps: ["HTTPS Sender", "Request Reply", "Groovy Script - Merge", "HTTPS Receiver"]
+
+  - name: logging_best_practice
+    keywords: ["log", "logging", "trace", "monitor", "message log"]
+    template: "base_https_to_https.zip"
+    iflow_name: "Best Practice Payload Logging"
+    iflow_id: "com_company_best_practice_logging"
+    description: "Adds comprehensive MessageLogFactory logging with attachments"
+    spec:
+      steps: ["HTTPS Sender", "Groovy Script - Logging", "HTTPS Receiver"]
+
+# ====================== GROOVY SCRIPT MAPPING ======================
+groovy_mapping:
+  main.groovy: "main_mapping.groovy.j2"
+  exception_handler.groovy: "exception_handler.groovy.j2"
+  retry_logic.groovy: "retry_logic.groovy.j2"
+  logging.groovy: "logging_best_practice.groovy.j2"
+  json_to_xml.groovy: "json_to_xml.groovy.j2"
+  csv_parser.groovy: "csv_parser.groovy.j2"

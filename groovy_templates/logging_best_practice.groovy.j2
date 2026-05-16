@@ -1,0 +1,19 @@
+import com.sap.gateway.ip.core.customdev.util.Message;
+import groovy.json.*;
+
+def Message processData(Message message) {
+    def body = message.getBody(java.lang.String) as String;
+    def messageId = "${property.SAP_MessageProcessingLogID}";
+    
+    def messageLog = messageLogFactory.getMessageLog(message);
+    if (messageLog) {
+        messageLog.addAttachmentAsString("Payload_${messageId}", body, "application/json");
+        
+        // Log key headers/properties
+        def headers = message.getHeaders();
+        def logInfo = "Message ID: ${messageId}\nTimestamp: {{currentTimestamp}}\n";
+        messageLog.addAttachmentAsString("Processing_Info", logInfo, "text/plain");
+    }
+
+    return message;
+}
